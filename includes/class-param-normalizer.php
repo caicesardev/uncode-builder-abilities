@@ -10,6 +10,10 @@ final class Param_Normalizer {
 
 	const SELECT_KINDS = array( 'select', 'checkbox' );
 
+	const TOGGLE_TYPE = 'toggle';
+
+	const TOGGLE_ON_VALUE = 'true';
+
 	const CORE_KINDS = array(
 		'textfield'              => 'text',
 		'textarea'               => 'text',
@@ -25,12 +29,15 @@ final class Param_Normalizer {
 		'button_group'           => 'select',
 		'animation_style'        => 'select',
 		'checkbox'               => 'checkbox',
+		self::TOGGLE_TYPE        => 'checkbox',
 		'number'                 => 'number',
+		'range'                  => 'number',
 		'colorpicker'            => 'color',
 		'iconpicker'             => 'icon',
 		'attach_image'           => 'attachment_id',
 		'attach_images'          => 'attachment_ids',
 		'vc_link'                => 'link',
+		'link'                   => 'link',
 		'href'                   => 'url',
 		'css_editor'             => 'design_css',
 		'param_group'            => 'group',
@@ -96,6 +103,21 @@ final class Param_Normalizer {
 		return $options;
 	}
 
+	private static function options_of( array $param ): array {
+		$value = $param['value'] ?? array();
+
+		return self::TOGGLE_TYPE === ( $param['type'] ?? '' ) ? self::toggle_options( $value ) : self::options_from_value( $value );
+	}
+
+	private static function toggle_options( $value ): array {
+		$on_value = is_array( $value ) ? current( $value ) : $value;
+		if ( ! is_scalar( $on_value ) || in_array( $on_value, array( '', false ), true ) ) {
+			$on_value = self::TOGGLE_ON_VALUE;
+		}
+
+		return array( self::option( $on_value, $on_value ) );
+	}
+
 	public static function option( $value, $label ): array {
 		return array(
 			'value' => (string) $value,
@@ -121,12 +143,13 @@ final class Param_Normalizer {
 		}
 
 		if ( in_array( $kind, self::SELECT_KINDS, true ) ) {
-			$normalized['options'] = self::options_from_value( $param['value'] ?? array() );
+			$normalized['options'] = self::options_of( $param );
 		}
 
 		foreach ( array( 'min', 'max', 'step' ) as $bound ) {
-			if ( isset( $param[ $bound ] ) && is_numeric( $param[ $bound ] ) ) {
-				$normalized[ $bound ] = $param[ $bound ] + 0;
+			$limit = $param[ $bound ] ?? $param['settings'][ $bound ] ?? null;
+			if ( is_numeric( $limit ) ) {
+				$normalized[ $bound ] = $limit + 0;
 			}
 		}
 

@@ -47,6 +47,42 @@ final class ParamNormalizerTest extends Test_Case {
 		$this->assertSame( 'General', $byname['uppercase']['group'] );
 	}
 
+	public function test_toggles_are_checkboxes_with_a_single_value(): void {
+		$options = array();
+		foreach ( array( null, 'mention', array( 1, 0 ), array( 'Yes' => 'yes' ) ) as $value ) {
+			$options[] = array_column( $this->normalize( array_filter( array( 'type' => 'toggle', 'value' => $value ) ) )['options'], 'value' );
+		}
+
+		$this->assertSame( 'checkbox', $this->normalize( array( 'type' => 'toggle' ) )['kind'] );
+		$this->assertSame( array( array( 'true' ), array( 'mention' ), array( '1' ), array( 'yes' ) ), $options );
+	}
+
+	public function test_ranges_are_numbers_bounded_by_their_settings(): void {
+		$range = $this->normalize(
+			array(
+				'type'     => 'range',
+				'value'    => 100,
+				'settings' => array(
+					'min'  => 1,
+					'max'  => 100,
+					'step' => 1,
+					'unit' => '%',
+				),
+			)
+		);
+
+		$this->assertSame( array( 'number', '100', 1, 100, 1 ), array( $range['kind'], $range['default'], $range['min'], $range['max'], $range['step'] ) );
+	}
+
+	public function test_both_link_types_are_links(): void {
+		$this->assertSame( 'link', $this->normalize( array( 'type' => 'link' ) )['kind'] );
+		$this->assertSame( 'link', $this->normalize( array( 'type' => 'vc_link' ) )['kind'] );
+	}
+
+	private function normalize( array $param ): array {
+		return ( new Param_Normalizer() )->normalize_all( array( array_merge( array( 'param_name' => 'value' ), $param ) ), false )[0];
+	}
+
 	public function test_unknown_types_are_reported_as_unknown(): void {
 		$params = ( new Param_Normalizer() )->normalize_all( \WPBMap::$map['vc_row']['params'], false );
 
