@@ -18,6 +18,7 @@ final class Attribute_Decoder {
 			case 'textarea_ace':
 				return self::decode_base64_text( $value );
 			case 'vc_link':
+			case 'link':
 				return self::decode_link( $value );
 			case 'param_group':
 				return self::decode_json( rawurldecode( $value ) );

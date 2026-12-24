@@ -67,3 +67,15 @@ uba_check( 'búsqueda de bloques', $footer['count'] >= 1, array_column( $footer[
 wp_set_current_user( 0 );
 $denied = wp_get_ability( 'uncode-builder/get-design-tokens' )->execute( array() );
 uba_check( 'tokens sin usuario rechazado', is_wp_error( $denied ), is_wp_error( $denied ) ? $denied->get_error_code() : 'permitido' );
+
+$catalog       = new Uncode_Builder_Abilities\Element_Catalog( new Uncode_Builder_Abilities\Param_Normalizer() );
+$untyped_known = array( 'uncode_matrix_set_amount', 'uncode_matrix_items', 'uncode_items', 'uncode_select_data_attr', 'type_readonly_info', 'widgetised_sidebars' );
+$untyped       = array();
+foreach ( array_column( $catalog->summaries( '', '', false ), 'tag' ) as $tag ) {
+	foreach ( $catalog->params_by_name( $tag ) as $param ) {
+		if ( 'unknown' === $param['kind'] && ! in_array( $param['type'], $untyped_known, true ) ) {
+			$untyped[ $param['type'] ][] = $tag . '.' . $param['name'];
+		}
+	}
+}
+uba_check( 'ningún tipo de parámetro nuevo sin soporte', array() === $untyped, $untyped );

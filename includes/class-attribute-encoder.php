@@ -158,6 +158,9 @@ final class Attribute_Encoder {
 
 	private static function packed_link_value( string $value ): string {
 		$link = ( new Attribute_Decoder() )->decode( 'vc_link', $value );
+		if ( null === $link ) {
+			return self::safe_url( $value );
+		}
 		if ( isset( $link['url'] ) ) {
 			self::safe_url( $link['url'] );
 		}

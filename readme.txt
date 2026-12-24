@@ -2,9 +2,9 @@
 Contributors: caicesardev
 Tags: wpbakery, uncode, page builder, ai, mcp
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.12.1
+Stable tag: 0.12.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,11 @@ Not in the default drafts-only mode. A person applies draft copies by restoring 
 No. It keeps its own snapshots (one per item by default, configurable) for `restore-snapshot`.
 
 == Changelog ==
+
+= 0.12.2 =
+* Supports the parameter types added in WPBakery 9: `toggle` (accepts true and false), `link` and `range`, with their options and bounds.
+* Links sent as a plain address are now checked like the rest, so script addresses are refused.
+* Checked with Uncode 2.13.1, WPBakery 9.2 and WordPress 7.2.
 
 = 0.12.1 =
 * get-theme-options names what IDs point to: the title of content blocks, pages and media, and the name of palette colours (also inside backgrounds), in `value_label`.

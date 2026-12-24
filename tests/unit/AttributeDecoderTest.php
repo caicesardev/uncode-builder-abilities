@@ -41,6 +41,11 @@ final class AttributeDecoderTest extends Test_Case {
 		);
 	}
 
+	public function test_decodes_the_link_type_of_wpbakery_9(): void {
+		$this->assertSame( array( 'url' => '/contacto/' ), $this->decoder->decode( 'link', 'url:%2Fcontacto%2F' ) );
+		$this->assertNull( $this->decoder->decode( 'link', 'https://example.com/' ) );
+	}
+
 	public function test_decodes_raw_html(): void {
 		$this->assertSame( '<p>x</p>', $this->decoder->decode( 'textarea_raw_html', base64_encode( rawurlencode( '<p>x</p>' ) ) ) );
 	}

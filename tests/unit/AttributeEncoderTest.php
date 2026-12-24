@@ -81,6 +81,10 @@ final class AttributeEncoderTest extends Test_Case {
 		);
 	}
 
+	public function test_accepts_a_plain_address_as_link(): void {
+		$this->assertSame( '/contacto/', $this->encoder->encode( self::param( 'link' ), '/contacto/' ) );
+	}
+
 	/**
 	 * @dataProvider unsafe_links
 	 */
@@ -93,6 +97,7 @@ final class AttributeEncoderTest extends Test_Case {
 		return array(
 			'object'        => array( array( 'url' => 'javascript:alert(1)' ) ),
 			'packed string' => array( 'url:javascript%3Aalert(1)|title:x' ),
+			'plain string'  => array( 'javascript:alert(1)' ),
 			'data url'      => array( array( 'url' => 'data:text/html,<b>x</b>' ) ),
 		);
 	}
